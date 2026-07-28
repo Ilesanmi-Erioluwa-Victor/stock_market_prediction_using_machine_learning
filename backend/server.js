@@ -1,4 +1,5 @@
 const path = require('path');
+const fs = require('fs');
 const express = require('express');
 const cors = require('cors');
 const config = require('./config');
@@ -9,11 +10,38 @@ const adminRoutes = require('./routes/admin');
 const { bootstrapAdmin } = require('./services/authService');
 const { connectDb } = require('./services/dataService');
 const { loadModels } = require('./services/modelService');
+const { writeHistoricalCsv } = require('../ml/dataUtils');
+const { getHistoricalPrices } = require('./services/dataService');
+
+const RAW_CSV = path.join(__dirname, '..', 'ml', 'data', 'raw', 'flourmill.csv');
+const PROCESSED_CSV = path.join(__dirname, '..', 'ml', 'data', 'processed', 'historical-prices.csv');
+
+async function seedDataIfEmpty() {
+  if (fs.existsSync(PROCESSED_CSV)) return;
+  if (!fs.existsSync(RAW_CSV)) {
+    console.warn('No raw CSV found at', RAW_CSV);
+    return;
+  }
+  try {
+    const rows = await getHistoricalPrices();
+    if (rows.length) {
+      writeHistoricalCsv(rows);
+      console.log('Seeded', rows.length, 'rows from MongoDB');
+      return;
+    }
+  } catch {}
+  const { parse } = require('csv-parse/sync');
+  const content = fs.readFileSync(RAW_CSV, 'utf8');
+  const records = parse(content, { columns: true, skip_empty_lines: true, trim: true });
+  writeHistoricalCsv(records);
+  console.log('Seeded', records.length, 'rows from raw CSV');
+}
 
 async function main() {
   if (!config.jwtSecret) throw new Error('JWT_SECRET is required.');
   await connectDb();
   await bootstrapAdmin();
+  await seedDataIfEmpty();
   const modelState = await loadModels();
   if (modelState.warnings.length) {
     console.warn('Model startup warnings:', modelState.warnings.join(' | '));

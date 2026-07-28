@@ -5,6 +5,7 @@ stock-prediction-master-prompt.txt
 ml/data/raw/*
 ml/data/processed/*
 !ml/data/raw/.gitkeep
+!ml/data/raw/flourmill.csv
 !ml/data/processed/.gitkeep
 ml/models/lstm-model/
 ml/models/lstm-model-next/
