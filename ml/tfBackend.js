@@ -1,20 +1,22 @@
+if (typeof require('util').isNullOrUndefined !== 'function') {
+  require('util').isNullOrUndefined = function (v) { return v === null || v === undefined; };
+}
+
 function loadTensorflow() {
-  let nativeBindings = false;
-  let nativeError = null;
-  let backendName = '@tensorflow/tfjs';
   try {
-    require.resolve('@tensorflow/tfjs-node');
-    nativeBindings = true;
-    backendName = '@tensorflow/tfjs-node';
-  } catch (e) {
-    nativeError = e ? e.message : 'not found';
+    return {
+      tf: require('@tensorflow/tfjs-node'),
+      backendName: '@tensorflow/tfjs-node',
+      nativeBindings: true
+    };
+  } catch (nativeError) {
+    return {
+      tf: require('@tensorflow/tfjs'),
+      backendName: '@tensorflow/tfjs',
+      nativeBindings: false,
+      nativeError: nativeError.message
+    };
   }
-  return {
-    tf: require('@tensorflow/tfjs'),
-    backendName,
-    nativeBindings,
-    nativeError
-  };
 }
 
 module.exports = { loadTensorflow };
