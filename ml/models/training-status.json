@@ -1,0 +1,1 @@
+{"status":"completed","step":null,"error":null,"metadata":{"version":"stocksense-2026-07-28T13-39-24-108Z","lstmMetrics":{"mape":1.93,"rmse":0.87,"mae":0.61,"directionalAccuracy":17.46},"rfMetrics":{"mape":1.55,"rmse":0.73,"mae":0.48,"directionalAccuracy":19.33}}}

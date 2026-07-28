@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>StockSense</title>
+    <link rel="stylesheet" href="/css/style.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>window.API_BASE_URL = ''</script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <h1>StockSense</h1>
+        <p>Flour Mills of Nigeria Plc (FLOURMILL) prediction dashboard</p>
+      </div>
+      <nav>
+        <a href="#prediction">Prediction</a>
+        <a href="#performance">Performance</a>
+        <a href="#" id="navAdmin">Admin</a>
+      </nav>
+    </header>
+
+    <main>
+      <section id="prediction" class="band">
+        <div class="grid two">
+          <article class="panel prediction-panel">
+            <div class="panel-heading">
+              <h2>Next Trading Day</h2>
+              <span id="predictionStatus" class="status">Loading</span>
+            </div>
+            <div class="prediction-values">
+              <div>
+                <span>LSTM primary</span>
+                <strong id="lstmPrediction">--</strong>
+              </div>
+              <div>
+                <span>Random Forest baseline</span>
+                <strong id="rfPrediction">--</strong>
+              </div>
+            </div>
+            <p id="predictionMeta" class="muted">Waiting for model output.</p>
+            <p class="disclaimer">
+              This prediction is for academic demonstration purposes only and is not financial advice. Past performance and model accuracy do not guarantee future results.
+            </p>
+          </article>
+
+          <article class="panel">
+            <div class="panel-heading">
+              <h2>Chart Layers</h2>
+            </div>
+            <div class="toggles">
+              <label><input type="checkbox" id="toggleMa" checked /> Moving averages</label>
+              <label><input type="checkbox" id="toggleBands" /> Bollinger Bands</label>
+              <label><input type="checkbox" id="togglePredictions" checked /> Test predictions</label>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="band">
+        <div class="panel chart-panel">
+          <div class="panel-heading">
+            <h2>Historical Trend</h2>
+            <span class="muted">Actual close with optional indicators</span>
+          </div>
+          <canvas id="priceChart"></canvas>
+        </div>
+      </section>
+
+      <section id="performance" class="band">
+        <div class="grid two">
+          <article class="panel">
+            <div class="panel-heading">
+              <h2>Model Performance</h2>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Metric</th>
+                  <th>LSTM</th>
+                  <th>Random Forest</th>
+                </tr>
+              </thead>
+              <tbody id="metricsBody">
+                <tr><td colspan="3">No metadata loaded.</td></tr>
+              </tbody>
+            </table>
+            <p class="disclaimer">
+              This prediction is for academic demonstration purposes only and is not financial advice. Past performance and model accuracy do not guarantee future results.
+            </p>
+          </article>
+          <article class="panel chart-panel">
+            <div class="panel-heading">
+              <h2>Feature Importance</h2>
+            </div>
+            <canvas id="importanceChart"></canvas>
+          </article>
+        </div>
+      </section>
+
+      <footer>
+        <button id="adminToggle" type="button">Admin</button>
+      </footer>
+      <section id="admin" class="band" hidden>
+        <div class="grid two">
+          <article class="panel">
+            <div class="panel-heading">
+              <h2>Admin Login</h2>
+              <span id="authStatus" class="status">Signed out</span>
+            </div>
+            <form id="loginForm">
+              <label>Email <input name="email" type="email" required /></label>
+              <label>Password <input name="password" type="password" required /></label>
+              <button type="submit">Login</button>
+            </form>
+            <button id="logoutBtn" type="button" hidden>Logout</button>
+          </article>
+          <article class="panel">
+            <div class="panel-heading">
+              <h2>Data & Retraining</h2>
+              <span id="adminStatus" class="status">Idle</span>
+            </div>
+            <details class="guide">
+              <summary>How this works (guide)</summary>
+              <ol>
+                <li><strong>Upload CSV</strong> — add new historical price data. Required columns: <code>date, open, high, low, close, volume</code>. Data is stored and used immediately for the next prediction.</li>
+                <li><strong>Retrain models</strong> — after uploading new data, retrain so the LSTM and Random Forest learn from it. This takes ~15–30 minutes (LSTM trains on CPU).</li>
+                <li><strong>Uploading alone</strong> changes the latest data point used in predictions. <strong>Retraining</strong> updates the actual model weights. Do both for best results.</li>
+                <li>The current model was trained on <strong>1,651 rows</strong> (Aug 2016 – Mar 2023). Upload more recent data to improve accuracy.</li>
+              </ol>
+              <p style="margin:8px 0 4px;font-weight:700">CSV format sample:</p>
+              <pre class="csv-sample">date,open,high,low,close,volume
+2024-01-05,40.50,41.20,40.10,40.80,2500000
+2024-01-08,40.80,41.50,40.30,41.20,3100000
+2024-01-09,41.20,41.80,40.90,41.50,2800000</pre>
+            </details>
+            <form id="uploadForm">
+              <label>Source <input name="source" placeholder="e.g. NGX export or Yahoo Finance" /></label>
+              <label>CSV file <input name="file" type="file" accept=".csv" required /></label>
+              <button type="submit">Upload CSV</button>
+            </form>
+            <button id="retrainButton" type="button">Retrain models</button>
+            <pre id="adminOutput"></pre>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <script src="/js/priceChart.js"></script>
+    <script src="/js/app.js"></script>
+  </body>
+</html>

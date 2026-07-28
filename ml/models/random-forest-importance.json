@@ -1,0 +1,54 @@
+[
+  {
+    "feature": "close",
+    "importance": 0.5782378214548849
+  },
+  {
+    "feature": "high",
+    "importance": 0.39579923936971717
+  },
+  {
+    "feature": "low",
+    "importance": 0.3213057858513426
+  },
+  {
+    "feature": "rsi14",
+    "importance": 0.057038284320025556
+  },
+  {
+    "feature": "open",
+    "importance": 0.03301057617640124
+  },
+  {
+    "feature": "ma7",
+    "importance": 0.027104992297236064
+  },
+  {
+    "feature": "bbUpper",
+    "importance": 0.025830889986506955
+  },
+  {
+    "feature": "logReturn",
+    "importance": 0.013325455798249286
+  },
+  {
+    "feature": "pctChange",
+    "importance": 0.009125374351964699
+  },
+  {
+    "feature": "bbMiddle",
+    "importance": 0.0030321766707108733
+  },
+  {
+    "feature": "volume",
+    "importance": 0.0025979185280863293
+  },
+  {
+    "feature": "bbLower",
+    "importance": 0.0022040137032839358
+  },
+  {
+    "feature": "ma21",
+    "importance": 0
+  }
+]

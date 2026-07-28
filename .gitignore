@@ -1,0 +1,16 @@
+node_modules/
+.env
+.vscode/
+stock-prediction-master-prompt.txt
+ml/data/raw/*
+ml/data/processed/*
+!ml/data/raw/.gitkeep
+!ml/data/processed/.gitkeep
+ml/models/lstm-model/
+ml/models/lstm-model-next/
+ml/models/random-forest-model.json
+ml/models/scaler-params.json
+ml/models/model-metadata.json
+ml/models/evaluation.json
+ml/models/lstm-history.json
+backend/uploads/
