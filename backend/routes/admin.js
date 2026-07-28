@@ -101,7 +101,9 @@ router.post(
   },
 );
 
-function runScript(scriptName) {
+const EPOCH_RE = /^Epoch\s+(\d+)\s*\/\s*(\d+)/m;
+
+function runScript(scriptName, onProgress) {
   return new Promise((resolve, reject) => {
     const child = spawn(
       process.execPath,
@@ -114,7 +116,18 @@ function runScript(scriptName) {
     let stdout = "";
     let stderr = "";
     child.stdout.on("data", (chunk) => {
-      stdout += chunk.toString();
+      const text = chunk.toString();
+      stdout += text;
+      if (onProgress) {
+        const match = text.match(EPOCH_RE);
+        if (match) {
+          onProgress({
+            current: Number(match[1]),
+            total: Number(match[2]),
+            label: `Epoch ${match[1]}/${match[2]}`,
+          });
+        }
+      }
     });
     child.stderr.on("data", (chunk) => {
       stderr += chunk.toString();
@@ -137,33 +150,35 @@ router.post("/retrain", requireAdmin, async (_req, res, next) => {
       .status(409)
       .json({ error: "A retraining job is already running." });
   retrainInProgress = true;
-  writeTrainingStatus({ status: "starting", step: null, error: null, metadata: null });
+  writeTrainingStatus({ status: "starting", step: null, progress: null, error: null, metadata: null });
 
   ;(async () => {
     try {
       const prices = await getHistoricalPrices();
       if (prices.length < 150) {
-        writeTrainingStatus({ status: "failed", step: null, error: "Insufficient data for retraining.", metadata: null });
+        writeTrainingStatus({ status: "failed", step: null, progress: null, error: "Insufficient data for retraining.", metadata: null });
         retrainInProgress = false;
         return;
       }
       writeHistoricalCsv(prices);
-      writeTrainingStatus({ status: "running", step: "randomForest", error: null, metadata: null });
+      writeTrainingStatus({ status: "running", step: "randomForest", progress: null, error: null, metadata: null });
 
       await runScript("trainRandomForest.js");
-      writeTrainingStatus({ status: "running", step: "lstm", error: null, metadata: null });
+      writeTrainingStatus({ status: "running", step: "lstm", progress: null, error: null, metadata: null });
 
-      await runScript("trainLstm.js");
-      writeTrainingStatus({ status: "running", step: "evaluate", error: null, metadata: null });
+      await runScript("trainLstm.js", (p) => {
+        writeTrainingStatus({ status: "running", step: "lstm", progress: p, error: null, metadata: null });
+      });
+      writeTrainingStatus({ status: "running", step: "evaluate", progress: null, error: null, metadata: null });
 
       await runScript("evaluate.js");
 
       const metadata = JSON.parse(fs.readFileSync(METADATA_PATH, "utf8"));
       await saveModelMetadata(metadata);
       await loadModels();
-      writeTrainingStatus({ status: "completed", step: null, error: null, metadata });
+      writeTrainingStatus({ status: "completed", step: null, progress: null, error: null, metadata });
     } catch (error) {
-      writeTrainingStatus({ status: "failed", step: null, error: error.message, metadata: null });
+      writeTrainingStatus({ status: "failed", step: null, progress: null, error: error.message, metadata: null });
     } finally {
       retrainInProgress = false;
     }

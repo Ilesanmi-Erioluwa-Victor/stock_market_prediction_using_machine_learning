@@ -130,7 +130,8 @@ document.querySelector('#retrainButton').addEventListener('click', async () => {
       try {
         const status = await api('/api/admin/retrain-status');
         if (status.step) {
-          setText('#adminStatus', `Retraining (${status.step})...`);
+          const prog = status.progress ? ` ${status.progress.label}` : '';
+          setText('#adminStatus', `Retraining (${status.step})${prog}`);
         }
         if (status.status === 'completed') {
           clearInterval(poll);
@@ -173,4 +174,34 @@ document.querySelector('#navAdmin').addEventListener('click', (e) => {
 });
 
 applyAuthState();
-Promise.allSettled([loadPrediction(), loadHistory(), loadStats()]);
+
+async function checkPendingRetrain() {
+  try {
+    const status = await api('/api/admin/retrain-status');
+    if (status.status === 'running') {
+      setText('#adminStatus', `Retraining (${status.step})...`);
+      setText('#adminOutput', '');
+      const poll = setInterval(async () => {
+        try {
+          const s = await api('/api/admin/retrain-status');
+          if (s.step) {
+            const prog = s.progress ? ` ${s.progress.label}` : '';
+            setText('#adminStatus', `Retraining (${s.step})${prog}`);
+          }
+          if (s.status === 'completed') {
+            clearInterval(poll);
+            setText('#adminStatus', 'Retrained');
+            setText('#adminOutput', JSON.stringify(s.metadata, null, 2));
+            await Promise.all([loadPrediction(), loadStats()]);
+          } else if (s.status === 'failed') {
+            clearInterval(poll);
+            setText('#adminStatus', 'Retrain failed');
+            setText('#adminOutput', s.error);
+          }
+        } catch {}
+      }, 5000);
+    }
+  } catch {}
+}
+
+Promise.allSettled([loadPrediction(), loadHistory(), loadStats(), checkPendingRetrain()]);
